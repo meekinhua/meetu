@@ -1,0 +1,13 @@
+// Dev check: contact sheets of face crops, for judging results by eye.
+import { openSample, wait } from '/tests/sweep.js';
+export async function sheet(kind) {
+  const ed = window.__ed ?? await openSample(), { fresh } = await import('/src/engine/params.ts'); await ed.needFaces(); const items = [];
+  const shot = (n, f, crop = [.2, .12, .6, .5]) => { ed.engine.p = fresh(); f(ed.engine.p); items.push([n, ed.engine.bake(), crop]); };
+  if (kind === 'skin') { shot('original', () => {}); shot('smooth 50', p => { p.skin.smooth = 50; }); shot('smooth 100', p => { p.skin.smooth = 100; }); shot('dark circles + lines', p => { p.skin.darkCircle = p.skin.smile_lines = 100; }); shot('teeth + eyes', p => { p.skin.teeth = p.skin.eyeBright = p.skin.eyeDetail = 100; }); shot('bright+rosy+dewy', p => { p.skin.bright = p.skin.rosy = p.skin.dewy = 60; }); }
+  if (kind === 'shape') { const S = (n, o) => shot(n, p => Object.assign(p.shape, o)); S('original', {}); S('slim+vline 100', { slim: 100, vline: 100 }); S('eyes 100', { eyeSize: 100 }); S('nose slim+bridge 100', { noseWidth: 100, noseBridge: 100 }); S('smile+full 100', { smile: 100, lipFull: 100 }); S('chin -100 forehead 100', { chin: -100, forehead: 100 }); }
+  if (kind === 'makeup') { const { TOOLS } = await import('/src/tools/index.ts'); await ed.openTool(TOOLS.find(t => t.id === 'makeup')); const b = [...document.querySelectorAll('.panel .chips')].find(c => c.textContent.includes('Everyday')).children; for (let i = 1; i < 7; i++) { b[i].click(); items.push([b[i].textContent, ed.engine.bake(), [.25, .28, .5, .32]]); } ed.closeTool(); }
+  if (kind === 'fx') for (let i = 1; i < 9; i++) shot('effect ' + i, p => { p.effect = i; p.effectAmt = 80; }, [0, 0, 1, .8]);
+  if (kind === 'filters') { const { FILTERS } = await import('/src/engine/filters.ts'); for (const f of FILTERS.filter((_, i) => i % 3 === 0).slice(0, 12)) shot(f.name, p => { p.filter = f.id; p.filterAmt = 100; }, [0, 0, 1, .8]); }
+  ed.engine.p = fresh(); ed.draw(true); const old = document.querySelector('#sheet'); old?.remove(); const box = document.createElement('div'); box.id = 'sheet'; box.style.cssText = `position:fixed;inset:0;z-index:99;background:#222;display:grid;grid-template-columns:repeat(${items.length > 6 ? 4 : 3},1fr);gap:4px;overflow:auto;color:#fff;font-size:12px`;
+  for (const [n, c, [x, y, w, h]] of items) { const k = document.createElement('canvas'); k.width = 520; k.height = Math.round(520 * h * c.height / (w * c.width)); k.style.width = '100%'; k.getContext('2d').drawImage(c, x * c.width, y * c.height, w * c.width, h * c.height, 0, 0, k.width, k.height); const f = document.createElement('div'); f.append(k, n); box.append(f); } document.body.append(box); await wait(50); return items.length;
+}

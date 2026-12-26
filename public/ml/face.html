@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><script src="face_mesh/face_mesh.js"></script>
+<script>
+const fm = new FaceMesh({ locateFile: f => 'face_mesh/' + f });
+let last = null, opts = '';
+fm.onResults(r => { last = (r.multiFaceLandmarks || []).map(l => l.map(p => [p.x, p.y, p.z])); });
+window.detect = async (image, maxNumFaces, video) => {
+  const key = maxNumFaces + '|' + video;
+  if (key !== opts) { fm.setOptions({ maxNumFaces, refineLandmarks: true, minDetectionConfidence: .5, minTrackingConfidence: .5 }); opts = key; }
+  if (!video) fm.reset();
+  last = null;
+  await fm.send({ image });
+  return last || [];
+};
+// Search many tiles quickly: empty frames make the tracker forget the last tile, which is far cheaper than a reset.
+const none = document.createElement('canvas'); none.width = none.height = 64; none.getContext('2d').fillRect(0, 0, 64, 64);
+window.scan = async image => { await detect(none, 4, true); await detect(none, 4, true); return detect(image, 4, true); };
+</script>

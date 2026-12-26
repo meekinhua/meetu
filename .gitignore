@@ -1,0 +1,4 @@
+node_modules
+dist
+deploy/ai.env
+deploy/ai-usage.json*

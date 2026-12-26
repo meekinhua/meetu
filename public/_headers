@@ -1,0 +1,8 @@
+/*
+  Cache-Control: no-cache
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/ml/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800

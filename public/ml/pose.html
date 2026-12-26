@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><script src="pose/pose.js"></script>
+<script>
+const ps = new Pose({ locateFile: f => 'pose/' + f });
+ps.setOptions({ modelComplexity: 0, smoothLandmarks: false, enableSegmentation: false, minDetectionConfidence: .5, minTrackingConfidence: .5 });
+let last = null;
+ps.onResults(r => { last = r.poseLandmarks ? r.poseLandmarks.map(p => [p.x, p.y, p.z, p.visibility]) : null; });
+window.pose = async image => { last = null; ps.reset(); await ps.send({ image }); return last; };
+</script>

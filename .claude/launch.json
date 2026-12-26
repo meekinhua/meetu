@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"meetu","runtimeExecutable":"npm","runtimeArgs":["run","dev"],"port":5183},{"name":"meetu-app","runtimeExecutable":"node","runtimeArgs":["scripts/serve.mjs","--no-open"],"port":47184,"autoPort":false}]}

@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><script src="selfie_segmentation/selfie_segmentation.js"></script>
+<script>
+const ss = new SelfieSegmentation({ locateFile: f => 'selfie_segmentation/' + f });
+ss.setOptions({ modelSelection: 0 });
+const out = document.createElement('canvas'), x = out.getContext('2d');
+ss.onResults(r => { const m = r.segmentationMask; out.width = m.width; out.height = m.height; x.drawImage(m, 0, 0); });
+window.segment = async image => { ss.reset(); await ss.send({ image }); return out; };
+</script>
