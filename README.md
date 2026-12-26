@@ -27,7 +27,13 @@ The sample portrait (`src/sample.jpg`) is INTAKO, an AI-generated character, not
 
 Face, body and person detection use Google MediaPipe (Apache 2.0). Enlarging uses ESRGAN-slim from UpscalerJS (MIT) on TensorFlow.js (Apache 2.0). All are bundled locally. The body model (about 12 MB more) is downloaded the first time Body shape is opened, then works offline. Fonts are open-licensed via Fontsource.
 
-## Put it on a server
+## Publishing
+
+The site is meant for https://meetu.swumkt.org on GitHub Pages. `.github/workflows/deploy.yml` builds and publishes every push to `main` once the repository is public and Pages is set to "GitHub Actions". The subdomain is a CNAME record `meetu` pointing to `meekinhua.github.io` in Cloudflare (DNS only), plus the same name under Settings, Pages, Custom domain.
+
+meetu is a free educational parody. It is not made by or affiliated with Meitu or Google.
+
+## Put it on another server
 
 Upload the contents of `dist/` (including the hidden `.htaccess`) to any HTTPS static host. All editing except the AI tab runs on the visitor's device; the server only sends files. Apache uses `.htaccess`, Netlify and Cloudflare Pages use `_headers`, and nginx settings are in `deploy/nginx.conf`.
 
