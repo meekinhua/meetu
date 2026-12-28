@@ -18,5 +18,7 @@ export function pwa(open: (f: File) => void) {
   const had = !!navigator.serviceWorker.controller; let fresh = false; const move = () => { if (fresh && document.querySelector('main.home') && !document.querySelector('dialog[open],.busy')) { fresh = false; location.reload(); } };
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { fresh = true; move(); } }); new MutationObserver(move).observe(document.querySelector('#app')!, { childList: true });
   navigator.serviceWorker.ready.then(r => { r.active?.postMessage('tidy'); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); });
-  navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => { ready = true; paint(); navigator.storage?.persist?.(); }).catch(() => {});
+  // The first visit downloads about 45 MB for offline use, so let the page settle first.
+  const calm = had ? Promise.resolve() : new Promise<void>(r => { const go = () => setTimeout(r, 4000); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); });
+  calm.then(() => navigator.serviceWorker.register('./sw.js')).then(() => navigator.serviceWorker.ready).then(() => { ready = true; paint(); navigator.storage?.persist?.(); }).catch(() => {});
 }
